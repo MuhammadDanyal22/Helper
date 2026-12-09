@@ -524,6 +524,30 @@ if (
       SUPABASE_PUBLISHABLE_KEY
     );
 
+
+try {
+  const response = await fetch(
+    SUPABASE_URL + "/auth/v1/health",
+    {
+      headers: {
+        apikey: SUPABASE_PUBLISHABLE_KEY
+      }
+    }
+  );
+
+  const body = await response.text();
+
+  setStatus(
+    "homeStatus",
+    "Connection test: HTTP " + response.status +
+    " | Response: " + body.substring(0, 250)
+  );
+
+} catch (error) {
+  setStatus("homeStatus", "Connection test failed: " + error.message);
+  return;
+}
+
     setStatus("homeStatus", "Connecting securely...");
 
     try {
