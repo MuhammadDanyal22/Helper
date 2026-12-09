@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Helper</title>
+<meta name="claude:search" content="Helper is a prototype chat site where you type a worry or question and get matched with people who have a similar concern. You choose a one-on-one chat or a group of four, and you can also offer a skill or service to beginners. It has a dark, friendly look and simulated people for testing. Similar to anonymous peer-support or topic chat apps.">
+<style>
+:root{--bg:#fbf3f4;--bg2:#f3dfe4;--card:#fff;--text:#2a1219;--muted:#7d6168;--accent:#8c2a4b;--acc2:#c2416d;--accent-t:#fff;--line:#ecd5db;--them:#f6e6ea}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c0b12;--bg2:#3a1223;--card:#2a121c;--text:#fbeef1;--muted:#c4a2ab;--accent:#e0617f;--acc2:#ff8a7a;--accent-t:#1c0b12;--line:#4a2431;--them:#3c1a27}}
+:root[data-theme="dark"]{--bg:#1c0b12;--bg2:#3a1223;--card:#2a121c;--text:#fbeef1;--muted:#c4a2ab;--accent:#e0617f;--acc2:#ff8a7a;--accent-t:#1c0b12;--line:#4a2431;--them:#3c1a27}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:linear-gradient(160deg,var(--bg),var(--bg2)) fixed;color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45}
+.wrap{max-width:560px;margin:0 auto;height:100%;display:flex;flex-direction:column;padding:16px}
+.brand{display:flex;align-items:center;gap:10px;margin:8px 0 6px}
+h1{margin:0;font-size:32px;background:linear-gradient(90deg,#b8325a,#14c3a2);-webkit-background-clip:text;background-clip:text;color:transparent}
+p{margin:0 0 12px;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+textarea,input{width:100%;font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px}
+textarea{min-height:110px;resize:vertical}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.mode{border:2px solid var(--line);background:var(--bg);color:var(--text);border-radius:14px;padding:12px;text-align:left;font:inherit;cursor:pointer}
+.mode b{display:block;font-size:16px}.mode span{font-size:13px;color:var(--muted)}
+.mode.on{border-color:var(--accent)}
+.btn{width:100%;border:0;border-radius:12px;padding:14px;font:inherit;font-weight:600;background:linear-gradient(90deg,var(--accent),var(--acc2));color:var(--accent-t);cursor:pointer}
+.btn:disabled{opacity:.5}
+.small{font-size:12px;color:var(--muted);margin-top:14px}
+.center{margin:auto;text-align:center}
+.dots span{display:inline-block;width:10px;height:10px;margin:0 3px;border-radius:50%;background:var(--accent);animation:b 1s infinite}
+.dots span:nth-child(2){animation-delay:.2s}.dots span:nth-child(3){animation-delay:.4s}
+@keyframes b{0%,80%,100%{opacity:.25}40%{opacity:1}}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.top h2{margin:0;font-size:17px}
+.lk{background:none;border:0;color:var(--muted);font:inherit;font-size:13px;cursor:pointer;padding:6px}
+.peers{display:flex;flex-direction:column;gap:6px;margin:10px 0}
+.peer{font-size:13px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.peer b{color:var(--accent)}
+#msgs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:6px 0}
+.m{max-width:80%;padding:9px 12px;border-radius:14px;background:var(--them)}
+.m small{display:block;font-size:11px;color:var(--muted);margin-bottom:2px}
+.m.me{align-self:flex-end;background:linear-gradient(135deg,#7a1f3d,#b8325a);color:#fff}
+.sys{align-self:center;font-size:12px;color:var(--muted)}
+.row{display:flex;gap:8px;margin-top:8px}
+.row .btn{width:auto;padding:0 18px}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div id="home">
+  <div class="brand"><svg width="46" height="46" viewBox="0 0 48 48" aria-label="Helper logo"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6e1a37"/><stop offset=".55" stop-color="#b8325a"/><stop offset="1" stop-color="#14c3a2"/></linearGradient></defs><rect width="48" height="48" rx="14" fill="url(#lg)"/><path d="M24 5C38 7 43 22 36 35 27 40 13 35 11 21 11 12 17 6 24 5Z" fill="#7ee0b5" opacity=".6"/><path d="M24 8C22 18 22 28 26 38" stroke="#e9fff4" stroke-width="1.6" fill="none" stroke-linecap="round"/><rect x="3" y="25" width="22" height="10" rx="5" fill="#fff" transform="rotate(-16 14 30)"/><rect x="23" y="25" width="22" height="10" rx="5" fill="#ffd166" transform="rotate(16 34 30)"/><path d="M20 27l4 6M23 26l4 6M26 26l3.5 5.5" stroke="#8c2a4b" stroke-width="1.5" stroke-linecap="round"/><rect x="2" y="28" width="5" height="10" rx="2" fill="#6e1a37" transform="rotate(-16 4 33)"/><rect x="41" y="28" width="5" height="10" rx="2" fill="#6e1a37" transform="rotate(16 44 33)"/></svg><h1>Helper</h1></div>
+  <p>Say what’s on your mind. We’ll connect you with people who are thinking the same thing.</p>
+  <div class="card">
+    <div class="modes" style="margin-top:0"><button class="mode on" data-r="need"><b>I need help</b><span>Ask or share a concern</span></button><button class="mode" data-r="offer"><b>I can offer help</b><span>Share a skill or service</span></button></div>
+    <textarea id="concern" placeholder="e.g. How do I play GTA 6? Or: I’m stressed about my exam…"></textarea>
+    <div class="modes">
+      <button class="mode on" data-n="2"><b>One-on-one</b><span>Pair up with 1 person</span></button>
+      <button class="mode" data-n="4"><b>Group of 4</b><span>You + 3 others</span></button>
+    </div>
+    <button class="btn" id="go" disabled>Find my people</button>
+    <div class="small">Prototype: the people you meet here are simulated so you can test the feel. You stay anonymous.</div>
+  </div>
+</div>
+
+<div id="search" class="center hide">
+  <div class="dots"><span></span><span></span><span></span></div>
+  <p style="margin-top:14px">Looking for people with a similar concern…</p>
+</div>
+
+<div id="chat" class="hide" style="flex:1;min-height:0;display:none;flex-direction:column">
+  <div class="top"><h2 id="title"></h2><div><button class="lk" id="rep">Report</button><button class="lk" id="leave">Leave</button><button class="lk" id="oth">Other</button></div></div>
+  <div class="peers" id="peers"></div>
+  <div id="msgs"></div>
+  <div class="row hide" id="othbox"><input id="det" placeholder="Email, phone, Snapchat, Instagram…" autocomplete="off"><button class="btn" id="shr">Share</button></div>
+  <div class="row"><input id="txt" placeholder="Type a message…" autocomplete="off"><button class="btn" id="send">Send</button></div>
+  <div class="small"><b>Report</b> flags a problem. <b>Leave</b> ends the chat. <b>Other</b> lets you share your personal details with this person, like your email, phone number, Snapchat or Instagram. Only share what you’re comfortable with.</div>
+  <div class="small">If things feel serious or unsafe, please reach out to a trusted person or local support service.</div>
+</div>
+
+</div>
+<script>
+var $=function(i){return document.getElementById(i)};
+var size=2,peers=[];
+var role="need";
+var seek=[{k:/market|seo|social|digital|advertis|design|video|content/i,c:["I’m a new intern and don’t know how to start with digital marketing","How do I learn social media marketing from scratch?","Clueless about SEO, can someone guide me?"]},{k:/econom|macro|micro/i,c:["Need help understanding macroeconomics","Can someone explain inflation simply?","Struggling with economics concepts"]}];
+var seekD=["I’m a beginner and need guidance on this","Looking for someone experienced to learn from","Could really use a mentor on this"];
+var banks=[
+ {k:/econom|macro|micro|inflation|gdp|trade|recession|interest rate/i,c:["I have a macroeconomics exam in 2 days","Trying to understand my country’s economic situation","How does inflation actually affect the economy?"]},
+ {k:/gta|game|play|ps5|xbox|console/i,c:["Can I play GTA 6 on my console?","What’s the best way to start GTA 6?","Any tips for playing GTA 6 as a beginner?"]},
+ {k:/math|multipl|algebra|equation|calcul/i,c:["I can’t get my multiplication method right","Stuck on a math problem, how do you start?","How do you check an equation answer?"]},
+ {k:/stress|anxi|worr|tense|overwhelm|nervous/i,c:["I’m feeling really stressed and need to talk","Overthinking everything tonight","Feeling tense and want to chat it out"]},
+ {k:/study|exam|test|learn|revise/i,c:["How do I study faster for exams?","Struggling to stay focused when learning","What’s a good revision routine?"]},
+ {k:/code|app|website|python|build/i,c:["How do I start building an app?","Trying to learn to code, where to begin?","Can AI help me build a website?"]}
+];
+var dflt=["I have a very similar question","Looking for someone to talk this through","Same worry here, anyone want to chat?"];
+var names=["Yusuf","Sara","Leo","Mina","Omar","Ayla"];
+var replies=["Same here, I got stuck on that too.","What part is confusing you most?","Have you tried breaking it into smaller steps?","That makes sense. I’m trying the same thing.","Let’s figure it out together.","I found something that helped me, want me to share?","How long have you been dealing with this?","Have you looked at any examples or past papers?","What would help you most right now?","I can explain it the way it finally clicked for me.","Want to go through it step by step?","What have you tried so far?"];
+var queue=[];function nextReply(){if(!queue.length)queue=replies.slice().sort(function(){return Math.random()-.5});return queue.pop()}
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function show(id){["home","search","chat"].forEach(function(x){var e=$(x);e.classList.add("hide");e.style.display=""});var s=$(id);s.classList.remove("hide");s.style.display=id=="chat"?"flex":"block";if(id=="search")s.style.display="block"}
+$("concern").oninput=function(){$("go").disabled=!this.value.trim()};
+document.querySelectorAll(".mode[data-n]").forEach(function(b){b.onclick=function(){document.querySelectorAll(".mode[data-n]").forEach(function(x){x.classList.remove("on")});b.classList.add("on");size=+b.dataset.n}});
+document.querySelectorAll(".mode[data-r]").forEach(function(b){b.onclick=function(){document.querySelectorAll(".mode[data-r]").forEach(function(x){x.classList.remove("on")});b.classList.add("on");role=b.dataset.r;$("concern").placeholder=role=="offer"?"e.g. I help beginners with digital marketing…":"e.g. I have a macroeconomics exam in 2 days…";$("go").textContent=role=="offer"?"Find people to help":"Find my people"}});
+function addMsg(t,who,cls){var d=document.createElement("div");d.className="m "+(cls||"");d.innerHTML=(who?"<small></small>":"")+"<span></span>";if(who)d.querySelector("small").textContent=who;d.querySelector("span").textContent=t;$("msgs").appendChild(d);$("msgs").scrollTop=1e5}
+function sys(t){var d=document.createElement("div");d.className="sys";d.textContent=t;$("msgs").appendChild(d)}
+$("go").onclick=function(){
+  var q=$("concern").value.trim();show("search");
+  queue=[];var bank=null;(role=="offer"?seek:banks).forEach(function(b){if(!bank&&b.k.test(q))bank=b.c});
+  var pool=(bank||(role=="offer"?seekD:dflt)).slice(),n=size-1;peers=[];
+  var nm=names.slice().sort(function(){return Math.random()-.5});
+  for(var i=0;i<n;i++)peers.push({name:nm[i],concern:pool[i%pool.length]});
+  setTimeout(function(){
+    show("chat");$("msgs").innerHTML="";
+    $("title").textContent=size==2?"Chat with "+peers[0].name:"Group of 4";
+    $("peers").innerHTML="";
+    peers.forEach(function(p){var d=document.createElement("div");d.className="peer";d.innerHTML="<b></b>: <span></span>";d.querySelector("b").textContent=p.name;d.querySelector("span").textContent=p.concern;$("peers").appendChild(d)});
+    sys(role=="offer"?"You’re matched! You offer: "+q:"You’re matched! Your concern: "+q);
+    setTimeout(function(){addMsg(role=="offer"?"Hi! I’m new to this and could really use your help.":"Hey! Looks like we’re wondering about something similar.",peers[0].name)},900);
+  },1800);
+};
+function send(){
+  var t=$("txt").value.trim();if(!t)return;$("txt").value="";addMsg(t,"","me");
+  var p=pick(peers);setTimeout(function(){addMsg(nextReply(),p.name)},900+Math.random()*1200);
+}
+$("send").onclick=send;
+$("txt").onkeydown=function(e){if(e.key=="Enter")send()};
+$("leave").onclick=function(){show("home")};
+$("oth").onclick=function(){$("othbox").classList.toggle("hide");$("det").focus()};
+$("shr").onclick=function(){var v=$("det").value.trim();if(!v)return;addMsg("Shared details: "+v,"","me");$("det").value="";$("othbox").classList.add("hide");sys("Details shared. Only share what you’re comfortable with.")};
+$("rep").onclick=function(){sys("Thanks, this chat was reported for review.")};
+</script>
+</body>
+</html>
