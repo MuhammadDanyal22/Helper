@@ -133,5 +133,29 @@ $("oth").onclick=function(){$("othbox").classList.toggle("hide");$("det").focus(
 $("shr").onclick=function(){var v=$("det").value.trim();if(!v)return;addMsg("Shared details: "+v,"","me");$("det").value="";$("othbox").classList.add("hide");sys("Details shared. Only share what you’re comfortable with.")};
 $("rep").onclick=function(){sys("Thanks, this chat was reported for review.")};
 </script>
+  
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = "PASTE_YOUR_PROJECT_URL_HERE";
+const SUPABASE_PUBLISHABLE_KEY = "PASTE_YOUR_PUBLISHABLE_KEY_HERE";
+
+const supabaseClient = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_PUBLISHABLE_KEY
+);
+
+supabaseClient.auth.signInAnonymously()
+  .then(({ data, error }) => {
+    if (error) {
+      console.error("Helper connection error:", error.message);
+      return;
+    }
+
+    console.log("Helper connected successfully!");
+    console.log("Anonymous user ID:", data.user.id);
+  });
+</script>
+
 </body>
 </html>
