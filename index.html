@@ -1,161 +1,930 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Helper</title>
-<meta name="claude:search" content="Helper is a prototype chat site where you type a worry or question and get matched with people who have a similar concern. You choose a one-on-one chat or a group of four, and you can also offer a skill or service to beginners. It has a dark, friendly look and simulated people for testing. Similar to anonymous peer-support or topic chat apps.">
-<style>
-:root{--bg:#fbf3f4;--bg2:#f3dfe4;--card:#fff;--text:#2a1219;--muted:#7d6168;--accent:#8c2a4b;--acc2:#c2416d;--accent-t:#fff;--line:#ecd5db;--them:#f6e6ea}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c0b12;--bg2:#3a1223;--card:#2a121c;--text:#fbeef1;--muted:#c4a2ab;--accent:#e0617f;--acc2:#ff8a7a;--accent-t:#1c0b12;--line:#4a2431;--them:#3c1a27}}
-:root[data-theme="dark"]{--bg:#1c0b12;--bg2:#3a1223;--card:#2a121c;--text:#fbeef1;--muted:#c4a2ab;--accent:#e0617f;--acc2:#ff8a7a;--accent-t:#1c0b12;--line:#4a2431;--them:#3c1a27}
-*{box-sizing:border-box}
-html,body{height:100%;margin:0}
-:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{background:linear-gradient(160deg,var(--bg),var(--bg2)) fixed;color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.45}
-.wrap{max-width:560px;margin:0 auto;height:100%;display:flex;flex-direction:column;padding:16px}
-.brand{display:flex;align-items:center;gap:10px;margin:8px 0 6px}
-h1{margin:0;font-size:32px;background:linear-gradient(90deg,#b8325a,#14c3a2);-webkit-background-clip:text;background-clip:text;color:transparent}
-p{margin:0 0 12px;color:var(--muted)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
-textarea,input{width:100%;font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:12px}
-textarea{min-height:110px;resize:vertical}
-.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
-.mode{border:2px solid var(--line);background:var(--bg);color:var(--text);border-radius:14px;padding:12px;text-align:left;font:inherit;cursor:pointer}
-.mode b{display:block;font-size:16px}.mode span{font-size:13px;color:var(--muted)}
-.mode.on{border-color:var(--accent)}
-.btn{width:100%;border:0;border-radius:12px;padding:14px;font:inherit;font-weight:600;background:linear-gradient(90deg,var(--accent),var(--acc2));color:var(--accent-t);cursor:pointer}
-.btn:disabled{opacity:.5}
-.small{font-size:12px;color:var(--muted);margin-top:14px}
-.center{margin:auto;text-align:center}
-.dots span{display:inline-block;width:10px;height:10px;margin:0 3px;border-radius:50%;background:var(--accent);animation:b 1s infinite}
-.dots span:nth-child(2){animation-delay:.2s}.dots span:nth-child(3){animation-delay:.4s}
-@keyframes b{0%,80%,100%{opacity:.25}40%{opacity:1}}
-.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.top h2{margin:0;font-size:17px}
-.lk{background:none;border:0;color:var(--muted);font:inherit;font-size:13px;cursor:pointer;padding:6px}
-.peers{display:flex;flex-direction:column;gap:6px;margin:10px 0}
-.peer{font-size:13px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
-.peer b{color:var(--accent)}
-#msgs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:6px 0}
-.m{max-width:80%;padding:9px 12px;border-radius:14px;background:var(--them)}
-.m small{display:block;font-size:11px;color:var(--muted);margin-bottom:2px}
-.m.me{align-self:flex-end;background:linear-gradient(135deg,#7a1f3d,#b8325a);color:#fff}
-.sys{align-self:center;font-size:12px;color:var(--muted)}
-.row{display:flex;gap:8px;margin-top:8px}
-.row .btn{width:auto;padding:0 18px}
-.hide{display:none!important}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#fff1f5">
+  <title>Helper — A little help goes a long way</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --pink: #e85b91;
+      --pink-dark: #cf3974;
+      --pink-light: #fff0f5;
+      --pink-pale: #fff8fa;
+      --teal: #5bafa7;
+      --ink: #493b43;
+      --muted: #8c7c84;
+      --white: #ffffff;
+      --line: #f1dce4;
+      --shadow: 0 12px 35px rgba(174, 91, 126, .10);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      padding: 20px 14px 40px;
+      background: linear-gradient(145deg, #fff5f8, #fffafd 55%, #f4fbfa);
+      color: var(--ink);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    button, input, textarea { font: inherit; }
+
+    .app {
+      width: 100%;
+      max-width: 620px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 12px 0 24px;
+    }
+
+    .logo {
+      display: grid;
+      place-items: center;
+      width: 43px;
+      height: 43px;
+      border-radius: 15px;
+      color: white;
+      background: var(--pink);
+      font-size: 25px;
+      font-weight: bold;
+      box-shadow: 0 6px 15px #e85b9140;
+    }
+
+    .brand {
+      font-size: 29px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      color: var(--pink-dark);
+    }
+
+    .tagline {
+      margin: -14px 0 25px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .panel {
+      padding: 25px;
+      background: rgba(255,255,255,.94);
+      border: 1px solid #f8e5ec;
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    h1 {
+      margin: 0 0 9px;
+      font-size: 26px;
+      line-height: 1.2;
+      text-align: center;
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 21px;
+    }
+
+    .intro {
+      margin: 0 auto 24px;
+      max-width: 430px;
+      text-align: center;
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    .field-label {
+      display: block;
+      margin: 20px 0 9px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    textarea, input {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      color: var(--ink);
+      background: #fffafd;
+      outline: none;
+    }
+
+    textarea {
+      min-height: 125px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    textarea:focus, input:focus {
+      border-color: var(--pink);
+      box-shadow: 0 0 0 3px #e85b911c;
+    }
+
+    .choices {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .choice {
+      padding: 13px 10px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: white;
+      color: var(--ink);
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .choice.selected {
+      border: 2px solid var(--pink);
+      background: var(--pink-light);
+      color: var(--pink-dark);
+    }
+
+    .primary {
+      width: 100%;
+      margin-top: 22px;
+      padding: 15px 18px;
+      border: 0;
+      border-radius: 15px;
+      background: var(--pink);
+      color: white;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 7px 16px #e85b9130;
+    }
+
+    .primary:hover { background: var(--pink-dark); }
+    button:disabled { opacity: .6; cursor: not-allowed; }
+
+    .secondary {
+      padding: 11px 15px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: white;
+      color: var(--ink);
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .danger {
+      border-color: #f0cbd5;
+      color: #b53e5f;
+    }
+
+    .small {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .notice {
+      margin-top: 16px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: var(--pink-pale);
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .status {
+      margin-top: 14px;
+      color: var(--pink-dark);
+      font-size: 13px;
+      text-align: center;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .hidden { display: none !important; }
+
+    .waiting {
+      padding: 18px 5px;
+      text-align: center;
+    }
+
+    .heart {
+      margin: 8px auto 17px;
+      font-size: 48px;
+      animation: pulse 1.4s infinite;
+    }
+
+    @keyframes pulse {
+      50% { transform: scale(1.12); }
+    }
+
+    .chat-panel {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .chat-head {
+      padding: 20px;
+      background: var(--pink-light);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .chat-head-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .chat-head h2 { margin: 0; }
+
+    .chat-subtitle {
+      margin: 7px 0 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .messages {
+      min-height: 300px;
+      max-height: 48vh;
+      overflow-y: auto;
+      padding: 18px;
+      background: #fffafd;
+    }
+
+    .message {
+      width: fit-content;
+      max-width: 84%;
+      margin: 0 0 13px;
+      padding: 11px 14px;
+      border-radius: 15px 15px 15px 4px;
+      background: #f5eaf0;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+      line-height: 1.45;
+      font-size: 14px;
+    }
+
+    .message.mine {
+      margin-left: auto;
+      border-radius: 15px 15px 4px 15px;
+      background: #f9dce8;
+    }
+
+    .sender {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--pink-dark);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .message-time {
+      display: block;
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: 10px;
+      text-align: right;
+    }
+
+    .chat-compose {
+      display: flex;
+      gap: 8px;
+      padding: 14px;
+      background: white;
+      border-top: 1px solid var(--line);
+    }
+
+    .chat-compose input { min-width: 0; }
+
+    .send {
+      padding: 0 19px;
+      border: 0;
+      border-radius: 13px;
+      color: white;
+      background: var(--pink);
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .chat-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 0 14px 16px;
+      background: white;
+    }
+
+    .footer {
+      margin: 20px auto 0;
+      max-width: 450px;
+      text-align: center;
+      color: #a18e97;
+      font-size: 11px;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 420px) {
+      .panel { padding: 20px 17px; }
+      h1 { font-size: 23px; }
+      .chat-panel { padding: 0; }
+    }
+  </style>
 </head>
 <body>
-<div class="wrap">
+  <main class="app">
+    <header>
+      <div class="logo">♡</div>
+      <div class="brand">Helper</div>
+    </header>
 
-<div id="home">
-  <div class="brand"><svg width="46" height="46" viewBox="0 0 48 48" aria-label="Helper logo"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6e1a37"/><stop offset=".55" stop-color="#b8325a"/><stop offset="1" stop-color="#14c3a2"/></linearGradient></defs><rect width="48" height="48" rx="14" fill="url(#lg)"/><path d="M24 5C38 7 43 22 36 35 27 40 13 35 11 21 11 12 17 6 24 5Z" fill="#7ee0b5" opacity=".6"/><path d="M24 8C22 18 22 28 26 38" stroke="#e9fff4" stroke-width="1.6" fill="none" stroke-linecap="round"/><rect x="3" y="25" width="22" height="10" rx="5" fill="#fff" transform="rotate(-16 14 30)"/><rect x="23" y="25" width="22" height="10" rx="5" fill="#ffd166" transform="rotate(16 34 30)"/><path d="M20 27l4 6M23 26l4 6M26 26l3.5 5.5" stroke="#8c2a4b" stroke-width="1.5" stroke-linecap="round"/><rect x="2" y="28" width="5" height="10" rx="2" fill="#6e1a37" transform="rotate(-16 4 33)"/><rect x="41" y="28" width="5" height="10" rx="2" fill="#6e1a37" transform="rotate(16 44 33)"/></svg><h1>Helper</h1></div>
-  <p>Say what’s on your mind. We’ll connect you with people who are thinking the same thing.</p>
-  <div class="card">
-    <div class="modes" style="margin-top:0"><button class="mode on" data-r="need"><b>I need help</b><span>Ask or share a concern</span></button><button class="mode" data-r="offer"><b>I can offer help</b><span>Share a skill or service</span></button></div>
-    <textarea id="concern" placeholder="e.g. How do I play GTA 6? Or: I’m stressed about my exam…"></textarea>
-    <div class="modes">
-      <button class="mode on" data-n="2"><b>One-on-one</b><span>Pair up with 1 person</span></button>
-      <button class="mode" data-n="4"><b>Group of 4</b><span>You + 3 others</span></button>
-    </div>
-    <button class="btn" id="go" disabled>Find my people</button>
-    <div class="small">Prototype: the people you meet here are simulated so you can test the feel. You stay anonymous.</div>
-  </div>
-</div>
+    <p class="tagline">A little help goes a long way.</p>
 
-<div id="search" class="center hide">
-  <div class="dots"><span></span><span></span><span></span></div>
-  <p style="margin-top:14px">Looking for people with a similar concern…</p>
-</div>
+    <section id="home" class="panel">
+      <h1>You don't have to figure it out alone.</h1>
+      <p class="intro">
+        Share what's on your mind, or offer a helping hand.
+        Helper connects people who may be able to support one another.
+      </p>
 
-<div id="chat" class="hide" style="flex:1;min-height:0;display:none;flex-direction:column">
-  <div class="top"><h2 id="title"></h2><div><button class="lk" id="rep">Report</button><button class="lk" id="leave">Leave</button><button class="lk" id="oth">Other</button></div></div>
-  <div class="peers" id="peers"></div>
-  <div id="msgs"></div>
-  <div class="row hide" id="othbox"><input id="det" placeholder="Email, phone, Snapchat, Instagram…" autocomplete="off"><button class="btn" id="shr">Share</button></div>
-  <div class="row"><input id="txt" placeholder="Type a message…" autocomplete="off"><button class="btn" id="send">Send</button></div>
-  <div class="small"><b>Report</b> flags a problem. <b>Leave</b> ends the chat. <b>Other</b> lets you share your personal details with this person, like your email, phone number, Snapchat or Instagram. Only share what you’re comfortable with.</div>
-  <div class="small">If things feel serious or unsafe, please reach out to a trusted person or local support service.</div>
-</div>
+      <label class="field-label">What would you like to do?</label>
+      <div class="choices" id="intentChoices">
+        <button type="button" class="choice selected" data-r="need">I need help</button>
+        <button type="button" class="choice" data-r="offer">I can help</button>
+      </div>
 
-</div>
+      <label class="field-label">Tell us a little about it</label>
+      <textarea id="concern" maxlength="1500"
+        placeholder="Describe what you're dealing with, or the kind of help you can offer..."></textarea>
+
+      <label class="field-label">Your preferred group size</label>
+      <div class="choices" id="sizeChoices">
+        <button type="button" class="choice selected" data-n="2">One-on-one</button>
+        <button type="button" class="choice" data-n="4">Group of four</button>
+      </div>
+
+      <button type="button" class="primary" id="go">Find my Helper match</button>
+      <p class="small" style="text-align:center;margin:13px 0 0">
+        You can participate anonymously. Do not include passwords,
+        financial details, or other sensitive personal information.
+      </p>
+      <div id="homeStatus" class="status" role="status"></div>
+    </section>
+
+    <section id="search" class="panel hidden">
+      <div class="waiting">
+        <div class="heart">♡</div>
+        <h2 id="waitTitle">Finding your people...</h2>
+        <p id="waitText" class="intro">
+          We're looking for compatible Helpers. This may take a little time.
+        </p>
+        <p class="small">Keep this page open. You can also return later using this same browser.</p>
+        <div id="waitStatus" class="status"></div>
+      </div>
+    </section>
+
+    <section id="chat" class="panel chat-panel hidden">
+      <div class="chat-head">
+        <div class="chat-head-top">
+          <h2 id="chatTitle">Your Helper chat</h2>
+          <button type="button" id="leave" class="secondary danger">Leave</button>
+        </div>
+        <p class="chat-subtitle" id="chatSubtitle">You're connected. Be kind to one another.</p>
+      </div>
+
+      <div id="msgs" class="messages" aria-live="polite">
+        <p class="small">Loading messages...</p>
+      </div>
+
+      <div class="chat-compose">
+        <input id="txt" type="text" maxlength="2000"
+          placeholder="Write a message..." autocomplete="off">
+        <button type="button" id="send" class="send">Send</button>
+      </div>
+
+      <div class="chat-actions">
+        <button type="button" id="share" class="secondary">Share details</button>
+        <button type="button" id="rep" class="secondary danger">Report</button>
+      </div>
+      <p class="small" style="padding:0 16px 15px;margin:0">
+        Be respectful. Avoid sharing sensitive information. You can leave or report a match at any time.
+      </p>
+    </section>
+
+    <p class="footer">
+      Helper is a peer-support platform, not an emergency or professional
+      service. If you are in immediate danger, contact local emergency services
+      or someone you trust.
+    </p>
+  </main>
+
 <script>
-var $=function(i){return document.getElementById(i)};
-var size=2,peers=[];
-var role="need";
-var seek=[{k:/market|seo|social|digital|advertis|design|video|content/i,c:["I’m a new intern and don’t know how to start with digital marketing","How do I learn social media marketing from scratch?","Clueless about SEO, can someone guide me?"]},{k:/econom|macro|micro/i,c:["Need help understanding macroeconomics","Can someone explain inflation simply?","Struggling with economics concepts"]}];
-var seekD=["I’m a beginner and need guidance on this","Looking for someone experienced to learn from","Could really use a mentor on this"];
-var banks=[
- {k:/econom|macro|micro|inflation|gdp|trade|recession|interest rate/i,c:["I have a macroeconomics exam in 2 days","Trying to understand my country’s economic situation","How does inflation actually affect the economy?"]},
- {k:/gta|game|play|ps5|xbox|console/i,c:["Can I play GTA 6 on my console?","What’s the best way to start GTA 6?","Any tips for playing GTA 6 as a beginner?"]},
- {k:/math|multipl|algebra|equation|calcul/i,c:["I can’t get my multiplication method right","Stuck on a math problem, how do you start?","How do you check an equation answer?"]},
- {k:/stress|anxi|worr|tense|overwhelm|nervous/i,c:["I’m feeling really stressed and need to talk","Overthinking everything tonight","Feeling tense and want to chat it out"]},
- {k:/study|exam|test|learn|revise/i,c:["How do I study faster for exams?","Struggling to stay focused when learning","What’s a good revision routine?"]},
- {k:/code|app|website|python|build/i,c:["How do I start building an app?","Trying to learn to code, where to begin?","Can AI help me build a website?"]}
-];
-var dflt=["I have a very similar question","Looking for someone to talk this through","Same worry here, anyone want to chat?"];
-var names=["Yusuf","Sara","Leo","Mina","Omar","Ayla"];
-var replies=["Same here, I got stuck on that too.","What part is confusing you most?","Have you tried breaking it into smaller steps?","That makes sense. I’m trying the same thing.","Let’s figure it out together.","I found something that helped me, want me to share?","How long have you been dealing with this?","Have you looked at any examples or past papers?","What would help you most right now?","I can explain it the way it finally clicked for me.","Want to go through it step by step?","What have you tried so far?"];
-var queue=[];function nextReply(){if(!queue.length)queue=replies.slice().sort(function(){return Math.random()-.5});return queue.pop()}
-function pick(a){return a[Math.floor(Math.random()*a.length)]}
-function show(id){["home","search","chat"].forEach(function(x){var e=$(x);e.classList.add("hide");e.style.display=""});var s=$(id);s.classList.remove("hide");s.style.display=id=="chat"?"flex":"block";if(id=="search")s.style.display="block"}
-$("concern").oninput=function(){$("go").disabled=!this.value.trim()};
-document.querySelectorAll(".mode[data-n]").forEach(function(b){b.onclick=function(){document.querySelectorAll(".mode[data-n]").forEach(function(x){x.classList.remove("on")});b.classList.add("on");size=+b.dataset.n}});
-document.querySelectorAll(".mode[data-r]").forEach(function(b){b.onclick=function(){document.querySelectorAll(".mode[data-r]").forEach(function(x){x.classList.remove("on")});b.classList.add("on");role=b.dataset.r;$("concern").placeholder=role=="offer"?"e.g. I help beginners with digital marketing…":"e.g. I have a macroeconomics exam in 2 days…";$("go").textContent=role=="offer"?"Find people to help":"Find my people"}});
-function addMsg(t,who,cls){var d=document.createElement("div");d.className="m "+(cls||"");d.innerHTML=(who?"<small></small>":"")+"<span></span>";if(who)d.querySelector("small").textContent=who;d.querySelector("span").textContent=t;$("msgs").appendChild(d);$("msgs").scrollTop=1e5}
-function sys(t){var d=document.createElement("div");d.className="sys";d.textContent=t;$("msgs").appendChild(d)}
-$("go").onclick=function(){
-  var q=$("concern").value.trim();show("search");
-  queue=[];var bank=null;(role=="offer"?seek:banks).forEach(function(b){if(!bank&&b.k.test(q))bank=b.c});
-  var pool=(bank||(role=="offer"?seekD:dflt)).slice(),n=size-1;peers=[];
-  var nm=names.slice().sort(function(){return Math.random()-.5});
-  for(var i=0;i<n;i++)peers.push({name:nm[i],concern:pool[i%pool.length]});
-  setTimeout(function(){
-    show("chat");$("msgs").innerHTML="";
-    $("title").textContent=size==2?"Chat with "+peers[0].name:"Group of 4";
-    $("peers").innerHTML="";
-    peers.forEach(function(p){var d=document.createElement("div");d.className="peer";d.innerHTML="<b></b>: <span></span>";d.querySelector("b").textContent=p.name;d.querySelector("span").textContent=p.concern;$("peers").appendChild(d)});
-    sys(role=="offer"?"You’re matched! You offer: "+q:"You’re matched! Your concern: "+q);
-    setTimeout(function(){addMsg(role=="offer"?"Hi! I’m new to this and could really use your help.":"Hey! Looks like we’re wondering about something similar.",peers[0].name)},900);
-  },1800);
-};
-function send(){
-  var t=$("txt").value.trim();if(!t)return;$("txt").value="";addMsg(t,"","me");
-  var p=pick(peers);setTimeout(function(){addMsg(nextReply(),p.name)},900+Math.random()*1200);
-}
-$("send").onclick=send;
-$("txt").onkeydown=function(e){if(e.key=="Enter")send()};
-$("leave").onclick=function(){show("home")};
-$("oth").onclick=function(){$("othbox").classList.toggle("hide");$("det").focus()};
-$("shr").onclick=function(){var v=$("det").value.trim();if(!v)return;addMsg("Shared details: "+v,"","me");$("det").value="";$("othbox").classList.add("hide");sys("Details shared. Only share what you’re comfortable with.")};
-$("rep").onclick=function(){sys("Thanks, this chat was reported for review.")};
-</script>
-  
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  // ----------------------------------------------------
+  // 1. ADD YOUR SUPABASE PROJECT DETAILS BELOW
+  // Use the Project URL and Publishable key from Supabase.
+  // NEVER put your service_role or secret key here.
+  // ----------------------------------------------------
 
-<script>
-const SUPABASE_URL ="yoffpkalaezdpmatmvul";
-const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_DgOJegfyMpmElpl_pvsgYg_0aWq78YX";
+  const SUPABASE_URL = "PASTE_YOUR_PROJECT_URL_HERE";
+  const SUPABASE_PUBLISHABLE_KEY = "PASTE_YOUR_PUBLISHABLE_KEY_HERE";
 
-const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_PUBLISHABLE_KEY
-);
+  // ----------------------------------------------------
+  // 2. APP SETUP
+  // ----------------------------------------------------
 
-supabaseClient.auth.signInAnonymously()
-  .then(({ data, error }) => {
-    if (error) {
-      console.error("Helper connection error:", error.message);
+  const $ = (id) => document.getElementById(id);
+
+  let db = null;
+  let currentUser = null;
+  let currentMatchId = null;
+  let currentChannel = null;
+  let currentIntent = "need";
+  let currentPreference = "2";
+  let pollTimer = null;
+  let checkingMatch = false;
+  let sendingMessage = false;
+  let knownMessageIds = new Set();
+
+  function showScreen(screen) {
+    ["home", "search", "chat"].forEach(id => {
+      $(id).classList.toggle("hidden", id !== screen);
+    });
+  }
+
+  function setStatus(id, message) {
+    $(id).textContent = message || "";
+  }
+
+  function errorText(error) {
+    return error && error.message ? error.message : String(error || "Unknown error");
+  }
+
+  function stopPolling() {
+    if (pollTimer) clearInterval(pollTimer);
+    pollTimer = null;
+  }
+
+  function stopChatSubscription() {
+    if (currentChannel && db) {
+      db.removeChannel(currentChannel);
+    }
+    currentChannel = null;
+  }
+
+  function selectChoice(containerId, attribute, value) {
+    document.querySelectorAll("#" + containerId + " .choice").forEach(button => {
+      button.classList.toggle("selected", button.dataset[attribute] === value);
+    });
+  }
+
+  document.querySelectorAll("[data-r]").forEach(button => {
+    button.addEventListener("click", () => {
+      currentIntent = button.dataset.r;
+      selectChoice("intentChoices", "r", currentIntent);
+    });
+  });
+
+  document.querySelectorAll("[data-n]").forEach(button => {
+    button.addEventListener("click", () => {
+      currentPreference = button.dataset.n;
+      selectChoice("sizeChoices", "n", currentPreference);
+    });
+  });
+
+  // ----------------------------------------------------
+  // 3. ANONYMOUS SIGN-IN
+  // ----------------------------------------------------
+
+  async function initialise() {
+    if (
+      SUPABASE_URL.includes("PASTE_") ||
+      SUPABASE_PUBLISHABLE_KEY.includes("PASTE_")
+    ) {
+      setStatus("homeStatus", "Add your Supabase Project URL and Publishable key in the code first.");
       return;
     }
 
-    console.log("Helper connected successfully!");
-    console.log("Anonymous user ID:", data.user.id);
-  });
-</script>
+    if (!window.supabase || !window.supabase.createClient) {
+      setStatus("homeStatus", "The Supabase library did not load. Check your internet connection and refresh.");
+      return;
+    }
 
+    db = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_PUBLISHABLE_KEY
+    );
+
+    setStatus("homeStatus", "Connecting securely...");
+
+    try {
+      const { data: sessionData, error: sessionError } = await db.auth.getSession();
+      if (sessionError) throw sessionError;
+
+      if (sessionData.session) {
+        currentUser = sessionData.session.user;
+      } else {
+        const { data, error } = await db.auth.signInAnonymously();
+        if (error) throw error;
+        currentUser = data.user;
+      }
+
+      setStatus("homeStatus", "");
+
+      // If this browser already has an active match or waiting request,
+      // restore it instead of creating another request.
+      await restorePreviousActivity();
+
+    } catch (error) {
+      setStatus("homeStatus", "Could not connect: " + errorText(error));
+    }
+  }
+
+  // ----------------------------------------------------
+  // 4. FIND OR RESTORE A MATCH
+  // ----------------------------------------------------
+
+  async function findActiveMatch() {
+    const { data: memberships, error: memberError } = await db
+      .from("match_members")
+      .select("match_id")
+      .eq("user_id", currentUser.id)
+      .is("left_at", null);
+
+    if (memberError) throw memberError;
+    if (!memberships || memberships.length === 0) return null;
+
+    const ids = memberships.map(row => row.match_id);
+    const { data: matches, error: matchError } = await db
+      .from("matches")
+      .select("id,match_type,status")
+      .in("id", ids)
+      .eq("status", "active")
+      .order("created_at", { ascending: false })
+      .limit(1);
+
+    if (matchError) throw matchError;
+    return matches && matches.length ? matches[0] : null;
+  }
+
+  async function restorePreviousActivity() {
+    try {
+      const activeMatch = await findActiveMatch();
+
+      if (activeMatch) {
+        await openChat(activeMatch);
+        return;
+      }
+
+      const { data: request, error } = await db
+        .from("requests")
+        .select("id,status")
+        .eq("user_id", currentUser.id)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (error) throw error;
+
+      if (request && request.status === "waiting") {
+        showScreen("search");
+        setStatus("waitStatus", "Your request is still waiting for a match.");
+        startPolling();
+      }
+    } catch (error) {
+      setStatus("homeStatus", "Could not restore your previous activity: " + errorText(error));
+    }
+  }
+
+  async function startSearch() {
+    const concern = $("concern").value.trim();
+
+    if (!currentUser || !db) {
+      setStatus("homeStatus", "Please wait while Helper connects.");
+      return;
+    }
+
+    if (concern.length < 3) {
+      setStatus("homeStatus", "Please write at least a few words so we can find a relevant match.");
+      $("concern").focus();
+      return;
+    }
+
+    $("go").disabled = true;
+    setStatus("homeStatus", "Submitting your request...");
+
+    try {
+      // Avoid making a duplicate request if the user already has an active match.
+      const activeMatch = await findActiveMatch();
+      if (activeMatch) {
+        await openChat(activeMatch);
+        return;
+      }
+
+      const { error } = await db.rpc("helper_find_match", {
+        p_concern: concern,
+        p_intent: currentIntent,
+        p_match_preference: currentPreference
+      });
+
+      if (error) throw error;
+
+      showScreen("search");
+      setStatus("waitStatus", "Your request has been submitted. Looking for compatible Helpers...");
+      startPolling();
+
+    } catch (error) {
+      setStatus("homeStatus", "We couldn't submit your request: " + errorText(error));
+    } finally {
+      $("go").disabled = false;
+    }
+  }
+
+  $("go").addEventListener("click", startSearch);
+
+  async function checkForMatch() {
+    if (checkingMatch || !currentUser || !db) return;
+    checkingMatch = true;
+
+    try {
+      const match = await findActiveMatch();
+
+      if (match) {
+        stopPolling();
+        await openChat(match);
+        return;
+      }
+
+      const { data: request, error } = await db
+        .from("requests")
+        .select("status")
+        .eq("user_id", currentUser.id)
+        .order("created_at", { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (error) throw error;
+
+      if (request && request.status === "matched") {
+        setStatus("waitStatus", "Your match is being prepared...");
+      } else {
+        setStatus("waitStatus", "Still looking. Your request is safely saved.");
+      }
+    } catch (error) {
+      setStatus("waitStatus", "Connection issue while checking: " + errorText(error));
+    } finally {
+      checkingMatch = false;
+    }
+  }
+
+  function startPolling() {
+    stopPolling();
+    checkForMatch();
+    pollTimer = setInterval(checkForMatch, 4000);
+  }
+
+  // ----------------------------------------------------
+  // 5. OPEN CHAT AND LOAD REAL MESSAGES
+  // ----------------------------------------------------
+
+  async function openChat(match) {
+    stopPolling();
+    stopChatSubscription();
+
+    currentMatchId = match.id;
+    knownMessageIds = new Set();
+
+    $("chatTitle").textContent =
+      match.match_type === "group" ? "Your Helper group" : "Your one-on-one chat";
+
+    $("chatSubtitle").textContent =
+      "Your connection is ready. Say hello and be kind to one another.";
+
+    showScreen("chat");
+    $("msgs").innerHTML = '<p class="small">Loading your conversation...</p>';
+
+    await loadMessages();
+
+    currentChannel = db
+      .channel("helper-chat-" + currentMatchId)
+      .on(
+        "postgres_changes",
+        {
+          event: "INSERT",
+          schema: "public",
+          table: "messages",
+          filter: "match_id=eq." + currentMatchId
+        },
+        payload => addMessage(payload.new)
+      )
+      .subscribe();
+  }
+
+  function addMessage(message) {
+    if (!message || knownMessageIds.has(message.id)) return;
+    knownMessageIds.add(message.id);
+
+    const area = $("msgs");
+    const empty = area.querySelector(".empty-chat");
+    if (empty) empty.remove();
+
+    const bubble = document.createElement("div");
+    bubble.className = "message" +
+      (message.sender_id === currentUser.id ? " mine" : "");
+
+    const sender = document.createElement("span");
+    sender.className = "sender";
+    sender.textContent =
+      message.sender_id === currentUser.id ? "You" : "Helper member";
+
+    const body = document.createElement("span");
+    body.textContent = message.message;
+
+    const time = document.createElement("span");
+    time.className = "message-time";
+    time.textContent = message.created_at
+      ? new Date(message.created_at).toLocaleTimeString([], {
+          hour: "2-digit", minute: "2-digit"
+        })
+      : "";
+
+    bubble.appendChild(sender);
+    bubble.appendChild(body);
+    bubble.appendChild(time);
+    area.appendChild(bubble);
+    area.scrollTop = area.scrollHeight;
+  }
+
+  async function loadMessages() {
+    const { data, error } = await db
+      .from("messages")
+      .select("id,match_id,sender_id,message,created_at")
+      .eq("match_id", currentMatchId)
+      .order("created_at", { ascending: true });
+
+    if (error) {
+      $("msgs").textContent = "Couldn't load messages: " + errorText(error);
+      return;
+    }
+
+    $("msgs").innerHTML = "";
+
+    if (!data || data.length === 0) {
+      const empty = document.createElement("p");
+      empty.className = "small empty-chat";
+      empty.textContent = "This is the beginning of your conversation. Say hello!";
+      $("msgs").appendChild(empty);
+      return;
+    }
+
+    data.forEach(addMessage);
+  }
+
+  // ----------------------------------------------------
+  // 6. SEND REAL CHAT MESSAGES
+  // ----------------------------------------------------
+
+  async function sendMessage(messageText) {
+    const message = messageText.trim();
+
+    if (!message || !currentMatchId || sendingMessage) return;
+
+    sendingMessage = true;
+    $("send").disabled = true;
+
+    try {
+      const { error } = await db.from("messages").insert({
+        match_id: currentMatchId,
+        sender_id: currentUser.id,
+        message: message
+      });
+
+      if (error) throw error;
+
+      $("txt").value = "";
+      // Realtime normally displays the message. Reload also covers
+      // cases where a realtime connection is delayed.
+      await loadMessages();
+
+    } catch (error) {
+      alert("Message could not be sent: " + errorText(error));
+    } finally {
+      sendingMessage = false;
+      $("send").disabled = false;
+      $("txt").focus();
+    }
+  }
+
+  $("send").addEventListener("click", () => sendMessage($("txt").value));
+
+  $("txt").addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      sendMessage($("txt").value);
+    }
+  });
+
+  // ----------------------------------------------------
+  // 7. SHARE DETAILS
+  // ----------------------------------------------------
+
+  $("share").addEventListener("click", async () => {
+    if (!currentMatchId) return;
+
+    const details = prompt(
+      "What would you like to share with this chat? Only share information you're comfortable showing to everyone in the match."
+    );
+
+    if (!details || !details.trim()) return;
+
+    const confirmed = confirm(
+      "Please check that you are comfortable sharing this information with the other chat members. Send it?"
+    );
+
+    if (confirmed) {
+      await sendMessage("Shared details: " + details.trim());
+    }
+  });
+
+  // ----------------------------------------------------
+  // 8. REPORT A MATCH
+  // ----------------------------------------------------
+
+  $("rep").addEventListener("click", async () => {
+    if (!currentMatchId) return;
+
+    const reason = prompt(
+      "Please describe why you want to report this match:"
+    );
+
+    if (!reason || !reason.trim()) return;
+
+    const confirmed = confirm("Submit this report to Helper?");
+
+    if (!confirmed) return;
+
+    $("rep").disabled = true;
+
+    try {
+      const { error } = await db.rpc("helper_report_match", {
+        p_match_id: currentMatchId,
+        p_reason: reason.trim()
+      });
+
+      if (error) throw error;
+
+      alert("Your report has been submitted. Thank you for letting us know.");
+    } catch (error) {
+      alert("We couldn't submit the report: " + errorText(error));
+    } finally {
+      $("rep").disabled = false;
+    }
+  });
+
+  // ----------------------------------------------------
+  // 9. LEAVE A MATCH
+  // ----------------------------------------------------
+
+  $("leave").addEventListener("click", async () => {
+    if (!currentMatchId) return;
+
+    const confirmed = confirm(
+      "Are you sure you want to leave this conversation? You won't be able to continue chatting in this match."
+    );
+
+    if (!confirmed) return;
+
+    $("leave").disabled = true;
+
+    try {
+      const { error } = await db.rpc("helper_leave_match", {
+        p_match_id: currentMatchId
+      });
+
+      if (error) throw error;
+
+      stopChatSubscription();
+      currentMatchId = null;
+      knownMessageIds = new Set();
+      showScreen("home");
+      setStatus("homeStatus", "You have left the conversation.");
+    } catch (error) {
+      alert("We couldn't leave the match: " + errorText(error));
+    } finally {
+      $("leave").disabled = false;
+    }
+  });
+
+  // Start the app.
+  initialise();
+</script>
 </body>
 </html>
