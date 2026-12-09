@@ -505,10 +505,12 @@
   // ----------------------------------------------------
 
   async function initialise() {
-    if (
-      SUPABASE_URL.includes("https://yoffpkalaezdpmatmvul.supabase.co") ||
-      SUPABASE_PUBLISHABLE_KEY.includes("sb_publishable_DgOJegfyMpmElpl_pvsgYg_0aWq78YX")
-    ) {
+      
+if (
+  SUPABASE_URL.includes("PASTE_") ||
+  SUPABASE_PUBLISHABLE_KEY.includes("PASTE_")
+) {
+
       setStatus("homeStatus", "Add your Supabase Project URL and Publishable key in the code first.");
       return;
     }
