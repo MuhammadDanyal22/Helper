@@ -525,7 +525,7 @@ if (
     );
 
 
-try {
+   try {
   const response = await fetch(
     SUPABASE_URL + "/auth/v1/health",
     {
@@ -539,16 +539,21 @@ try {
 
   setStatus(
     "homeStatus",
-    "Connection test: HTTP " + response.status +
-    " | Response: " + body.substring(0, 250)
+    "DIAGNOSTIC RESULT: HTTP " +
+    response.status +
+    " | " +
+    body.substring(0, 500)
   );
 
+  return;
+
 } catch (error) {
-  setStatus("homeStatus", "Connection test failed: " + error.message);
+  setStatus(
+    "homeStatus",
+    "DIAGNOSTIC FAILED: " + error.message
+  );
   return;
 }
-
-    setStatus("homeStatus", "Connecting securely...");
 
     try {
       const { data: sessionData, error: sessionError } = await db.auth.getSession();
