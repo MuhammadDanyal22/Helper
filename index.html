@@ -525,9 +525,9 @@ if (
     );
 
 
-   try {
+    try {
   const response = await fetch(
-    SUPABASE_URL + "/auth/v1/health",
+    SUPABASE_URL + "/auth/v1/settings",
     {
       headers: {
         apikey: SUPABASE_PUBLISHABLE_KEY
@@ -539,7 +539,7 @@ if (
 
   setStatus(
     "homeStatus",
-    "DIAGNOSTIC RESULT: HTTP " +
+    "AUTH TEST: HTTP " +
     response.status +
     " | " +
     body.substring(0, 500)
@@ -550,7 +550,7 @@ if (
 } catch (error) {
   setStatus(
     "homeStatus",
-    "DIAGNOSTIC FAILED: " + error.message
+    "AUTH TEST FAILED: " + error.message
   );
   return;
 }
