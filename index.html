@@ -486,12 +486,13 @@
     });
   }
 
-  document.querySelectorAll("[data-r]").forEach(button => {
-    button.addEventListener("click", () => {
-      currentIntent = button.dataset.r;
-      selectChoice("intentChoices", "r", currentIntent);
-    });
-  });
+  document.querySelectorAll("[data-r]").forEach(button => button.addEventListener("click", () => {
+  currentIntent = button.dataset.r === "need"
+    ? "I need help"
+    : "I can offer help";
+
+  selectChoice("intentChoices","r",button.dataset.r);
+}));
 
   document.querySelectorAll("[data-n]").forEach(button => {
     button.addEventListener("click", () => {
