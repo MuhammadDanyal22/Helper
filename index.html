@@ -447,7 +447,7 @@
   let currentUser = null;
   let currentMatchId = null;
   let currentChannel = null;
-  let currentIntent = "I need help";
+  let currentIntent = "need";
   let currentPreference = "2";
   let pollTimer = null;
   let checkingMatch = false;
@@ -487,9 +487,7 @@
   }
 
   document.querySelectorAll("[data-r]").forEach(button => button.addEventListener("click", () => {
-  currentIntent = button.dataset.r === "need"
-    ? "I need help"
-    : "I can offer help";
+  currentIntent = button.dataset.r;
 
   selectChoice("intentChoices","r",button.dataset.r);
 }));
