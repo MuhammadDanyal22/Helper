@@ -525,35 +525,8 @@ if (
     );
 
 
-    try {
-  const response = await fetch(
-    SUPABASE_URL + "/auth/v1/settings",
-    {
-      headers: {
-        apikey: SUPABASE_PUBLISHABLE_KEY
-      }
-    }
-  );
-
-  const body = await response.text();
-
-  setStatus(
-    "homeStatus",
-    "AUTH TEST: HTTP " +
-    response.status +
-    " | " +
-    body.substring(0, 500)
-  );
-
-  return;
-
-} catch (error) {
-  setStatus(
-    "homeStatus",
-    "AUTH TEST FAILED: " + error.message
-  );
-  return;
-}
+   try {
+  const { data: sessionData, error: sessionError } = await db.auth.getSession();
 
     try {
       const { data: sessionData, error: sessionError } = await db.auth.getSession();
